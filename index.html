@@ -4,7 +4,11 @@
 <meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Expenses"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#F4F7FB" id="theme"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <script>/* Stands in for the phone parts of the Android app */
-window.PWA=true;window.Native={lockOn:()=>!!localStorage.getItem('fam.lock'),load:k=>localStorage.getItem(k)||'',save:(k,v)=>{localStorage.setItem(k,v);return true},
+window.PWA=true;window.Native={
+notify:(t,b)=>{try{navigator.serviceWorker?.ready.then(r=>r.showNotification(t,{body:b,icon:'icon.png',tag:t.split(' is ')[0]})).catch(()=>{})}catch{}},
+canNotify:()=>'Notification' in window&&Notification.permission==='granted',
+askNotify:()=>{if(!('Notification' in window))return setTimeout(()=>onNotify(false));try{Notification.requestPermission().then(p=>onNotify(p==='granted'),()=>onNotify(false))}catch{onNotify(false)}},
+lockOn:()=>!!localStorage.getItem('fam.lock'),load:k=>localStorage.getItem(k)||'',save:(k,v)=>{localStorage.setItem(k,v);return true},
 dark:d=>{document.getElementById('theme').content=d?'#0D1726':'#F4F7FB'},
 post:(i,u,b)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);fetch(u,{method:'POST',body:b,redirect:'follow',credentials:'omit',signal:c.signal}).then(async x=>onNet(i,true,await x.text()),()=>onNet(i,false,'')).catch(()=>onNet(i,false,'')).finally(()=>clearTimeout(t))},
 listen:i=>{document.getElementById('vText').focus();setTimeout(()=>onHeard(i,''),0)},
@@ -53,10 +57,29 @@ select{background:linear-gradient(45deg,transparent 50%,var(--soft) 50%) right 1
 .cc .pay{display:block;margin:0 8px 8px 62px;min-height:44px;font-size:14px;padding:6px 16px;border-radius:15px}
 .net{display:flex;justify-content:space-between;gap:10px;margin:12px 4px 2px;font-size:14px}.net b{font-weight:700}
 .cset{background:var(--well);border-radius:20px;padding:12px}.cset .nm{display:flex;gap:12px;align-items:center;font-weight:500;margin-bottom:10px}.cset .mark{width:38px;height:38px}.cset .two{margin:0}.cset .two label{display:block;font-size:13px;color:var(--soft)}.cset .field{background:var(--bg);margin-top:5px}.cset+.cset{margin-top:8px}
+.link{display:block;background:none;box-shadow:none;color:var(--title);font-weight:500;font-size:15px;min-height:44px;padding:0 2px;margin-top:4px;text-align:start}
+#category{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important}
+#category button{grid-column:auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-height:64px!important;padding:8px 2px!important;border-radius:16px!important;font-size:11.5px!important;line-height:1.15!important;text-align:center!important;overflow-wrap:normal}
+#category button svg{width:22px!important;height:22px!important;flex:none}
+#account,#to{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+#account button,#to button{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;min-height:52px!important;padding:6px 7px!important;border-radius:16px!important;font-size:12.5px!important;line-height:1.15!important}
+#account .mark,#to .mark{width:30px!important;height:30px!important;border-radius:10px!important;flex:none}
+#account .mark.card::after,#to .mark.card::after{width:14px;height:11px;right:-4px;bottom:-3px;border-radius:3px}
+#day{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}#day button{min-height:44px;padding:6px 4px}
+@media(max-width:359px){.cc .mark{display:none!important}.cc b{font-size:14px}.cc>button:first-child{grid-template-columns:minmax(0,1fr) auto!important}#category{grid-template-columns:repeat(4,minmax(0,1fr))!important}#account,#to{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+#cBal{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#cBal button{grid-template-columns:auto minmax(0,1fr)!important;column-gap:8px!important;row-gap:4px!important;padding:9px 10px!important;border-radius:16px!important}
+#cBal .mark{width:28px;height:28px;border-radius:9px}#cBal button>span:not(.mark){font-size:13px;color:var(--soft);line-height:1.2}#cBal b{grid-column:1/-1;font-size:16px!important}
+.cc{display:flex;align-items:center;gap:4px;padding:2px 8px 2px 2px!important}.cc>button:first-child{flex:1;min-width:0;padding:7px 8px!important;gap:10px!important}
+.cc .mark{width:34px!important;height:34px!important}.cc>button:first-child>span:not(.mark){font-size:14.5px;line-height:1.25}.cc b{font-size:15px}.cc .pay{flex:none;margin:0!important;padding:6px 14px!important}
+#pie{width:min(100%,210px)!important}
+#who button,#who button:first-child{flex:0 0 auto!important;flex-direction:row!important;min-height:46px!important;padding:5px 13px 5px 6px!important;gap:7px!important;white-space:nowrap;font-size:13px!important;border-radius:23px!important;justify-content:center!important}
+#who button:first-child{padding:5px 16px!important}#who .mark{width:32px!important;height:32px!important;border-radius:50%!important}#who .mark.card::after{width:13px;height:10px;right:-3px;bottom:-2px}
+#rRemind,section:has(#rHome){display:none!important}
 #setup{position:fixed;inset:0;z-index:9;background:var(--bg);overflow-y:auto;padding:calc(34px + env(safe-area-inset-top)) 20px calc(30px + env(safe-area-inset-bottom))}#setup>div{max-width:484px;margin:auto}#setup h2{font-size:28px;color:var(--title);margin-bottom:10px}#setup p{font-size:15px;line-height:1.45}#setup .tile{margin:20px 0}
 </style><script>{let l='';try{l=JSON.parse(window.Native?Native.load('fam.look'):localStorage.getItem('fam.look'))}catch{}const h=document.documentElement;h.dataset.look=l||h.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}</script></head><body>
-<div id="cover" hidden><div><h1>Expenses is locked</h1><button type="button" id="cOpen">Unlock</button><p id="cMsg" role="status"></p></div></div>
-<style>#cover{position:fixed;inset:0;z-index:99;background:#173B67;color:#fff;display:grid;place-items:center;text-align:center;padding:24px}#cover[hidden]{display:none}#cover h1{color:#fff;margin-bottom:24px}#cOpen{width:200px;min-height:60px;background:#F4F7FB;color:#173B67;font-size:18px;box-shadow:none}#cMsg{max-width:300px;margin:20px auto 0;font-size:15px}html.locked body>*:not(#cover){visibility:hidden!important}html.locked nav *,html.locked #quick *{visibility:hidden!important}</style>
+<div id="cover" hidden><div><img src="icon.png" alt="" width="72" height="72"><h1>Expenses is locked</h1><p class="cs">Use Face ID or your passcode</p><button type="button" id="cOpen" aria-label="Unlock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.500v1M15 9.500v1M12 9.500v3.500h-1M9.500 16a4 4 0 0 0 5 0"/></svg></button><p class="ct">Tap to unlock</p><p id="cMsg" role="status"></p></div></div>
+<style>#cover{position:fixed;inset:0;z-index:99;background:linear-gradient(#1E4A80,#173B67 45%,#0D1726);color:#fff;display:grid;place-items:center;text-align:center;padding:24px}#cover[hidden]{display:none}#cover>div{display:grid;justify-items:center}#cover img{border-radius:18px}#cover h1{color:#fff;font-size:24px;font-weight:500;margin:22px 0 0}#cover .cs{margin:6px 0 0;font-size:15px;color:rgba(255,255,255,.8)}#cover .ct{margin:16px 0 0;font-size:16px;color:#fff}#cOpen{margin-top:56px;width:104px;height:104px;padding:0;border-radius:50%;background:#F4F7FB;background-clip:padding-box;border:6px solid rgba(255,255,255,.2);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}#cOpen svg{width:48px!important;height:48px!important;fill:none;stroke:#173B67;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#cMsg{max-width:300px;margin:16px auto 0;font-size:15px;color:#fff}#cMsg:empty{display:none}html.locked body>*:not(#cover){visibility:hidden!important}html.locked nav *,html.locked #quick *{visibility:hidden!important}</style>
 <script>/* Face ID, Touch ID or the phone passcode, checked by the phone itself. Only a key name is kept here */
 {const K='fam.lock',G=30000,C=document.getElementById('cover'),M=document.getElementById('cMsg');let locked=!!localStorage.getItem(K),asking=null,left=0;
 const hide=on=>{C.hidden=!on;document.documentElement.classList.toggle('locked',on)};
@@ -127,10 +150,10 @@ label,.lab{display:block;font-weight:500;font-size:13px;color:var(--soft);margin
 <input class="field" id="other" autocomplete="off" maxlength="60" aria-label="Describe the miscellaneous expense" placeholder="Type what it was" style="margin-top:8px"></section></div>
 <div class="full"><div class="lab" id="accLab">Account</div><div class="acc" id="account" role="group" aria-labelledby="accLab"></div></div>
 <div class="full" id="toBox"><div class="lab">Transfer to</div><div class="acc" id="to" role="group" aria-label="Transfer to"></div></div>
-<section class="tile full"><label for="name">Name (optional)</label><input class="field" id="name" autocomplete="off" maxlength="120" placeholder="What was it for?"></section>
-<section class="tile half"><div class="lab">Date</div><div id="day" role="group" aria-label="Date"></div>
-<input class="field" id="date" type="date" aria-label="Pick a date" style="padding-inline:8px;font-size:14px" hidden></section>
-<section class="tile half note"><label for="notes">Notes (optional)</label><textarea class="field" id="notes" maxlength="300"></textarea></section>
+<section class="tile full"><div class="lab">Date</div><div id="day" role="group" aria-label="Date"></div>
+<input class="field" id="date" type="date" aria-label="Pick a date" style="padding-inline:8px;font-size:16px;margin-top:8px" hidden></section>
+<section class="tile full"><label for="name">Name (optional)</label><input class="field" id="name" autocomplete="off" maxlength="120" placeholder="What was it for?"><button type="button" id="noteAdd" class="link">Add a note</button><div id="noteBox" hidden><label for="notes" style="margin-top:12px">Notes</label><textarea class="field" id="notes" maxlength="300" rows="2"></textarea></div></section>
+
 <p id="err" class="full" role="alert"></p>
 <div class="full"><button class="main" id="save">Save entry</button>
 <button type="button" id="cancel" class="wide" hidden>Cancel editing</button>
@@ -219,7 +242,7 @@ nav button{font-size:15px;padding:8px 4px;display:flex;justify-content:center;al
 <section class="tile all" id="none"><h2>No expenses in this period</h2><p>Charts appear here once you save one.</p></section>
 <section class="tile all" data-c><h2>Where your money went</h2>
 <div id="pie"><svg viewBox="0 0 220 220" role="img" aria-labelledby="pieL"><title id="pieL"></title><g id="pieG" transform="rotate(-90 110 110)"></g></svg><div id="pieC" aria-live="polite"><span id="pieT"></span><strong id="sum"></strong><span id="sumN"></span></div></div>
-<div id="cCat"></div><p class="msg" style="margin:8px 2px 0">Tap a slice to see its amount. Tap a category to see its entries.</p></section>
+<div id="cCat"></div><button type="button" id="catMore" class="link" hidden></button><p class="msg" style="margin:8px 2px 0">Tap a slice to see its amount. Tap a category to see its entries.</p></section>
 <section class="tile all" id="budTile" hidden><div class="hd"><h2 id="budT"></h2><span class="msg" id="budDays"></span></div><div class="bars" id="cBud"></div></section>
 <section class="tile stat top" data-c><div class="lab"><span>Biggest expense</span><span id="topI"></span></div><strong id="topC"></strong><span class="msg" id="topN"></span></section>
 <section class="tile stat" data-c><div class="lab">Daily average</div><strong id="avg"></strong><span class="msg" id="avgN"></span></section>
@@ -246,15 +269,22 @@ nav button{font-size:15px;padding:8px 4px;display:flex;justify-content:center;al
 <button type="button" id="rOpen" aria-haspopup="dialog"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8V5H5a1.500 1.500 0 0 0 0 3h15v12H5a1.500 1.500 0 0 1-1.500-1.500v-12M16 14h.01"/></svg></span><span><b>Opening balances</b><small id="sOpen"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 <button type="button" id="rCard" aria-haspopup="dialog"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h3"/></svg></span><span><b>Credit cards</b><small id="sCard"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 </div></section>
+<section><h2>Alerts</h2><div class="tile list">
+<button type="button" id="rAlert" role="switch" aria-checked="false"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500a2 2 0 0 0 4 0"/></svg></span><span><b>Budget alerts</b><small id="sAlert"></small></span><span class="sw" aria-hidden="true"></span></button>
+<button type="button" id="rRemind" aria-haspopup="dialog"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.500V12l3 2"/></svg></span><span><b>Daily reminder</b><small id="sRemind"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</div></section>
 <section><h2>Backup</h2><div class="tile list">
 <button type="button" id="rGs" aria-haspopup="dialog"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM5 9h14M5 15h14M11 9v12"/></svg></span><span><b>Google Sheets</b><small id="sGs"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 </div></section>
 <section><h2>Privacy</h2><div class="tile list">
 <button type="button" id="lockBtn" role="switch" aria-checked="false"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v10H6zM8.500 11V7.500a3.500 3.500 0 0 1 7 0V11M12 15v2"/></svg></span><span><b>Face ID lock</b><small id="lockMsg"></small></span><span class="sw" aria-hidden="true"></span></button>
-<button type="button" id="rHide" role="switch" aria-checked="false"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></span><span><b>Hide balances</b><small id="sHide"></small></span><span class="sw" aria-hidden="true"></span></button>
+<button type="button" id="rHide" role="switch" aria-checked="false"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></span><span><b>Always start hidden</b><small id="sHide"></small></span><span class="sw" aria-hidden="true"></span></button>
 <button type="button" id="lockSee" class="plain" hidden>See the lock screen</button></div></section>
 <section><h2>Voice</h2><div class="tile list">
 <button type="button" id="rMute" role="switch" aria-checked="false"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg></span><span><b>Spoken replies</b><small id="sMute"></small></span><span class="sw" aria-hidden="true"></span></button>
+</div></section>
+<section><h2>Coming soon</h2><div class="tile list">
+<button type="button" id="rHome" aria-disabled="true"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11 12 4l8.500 7M6 9.500V20h12V9.500M10 20v-5h4v5"/></svg></span><span><b>Home construction</b><small>Track the loan and payments to labourers, the contractor and the architect</small></span><span class="soon">Soon</span></button>
 </div></section>
 </div></main>
 <style>
@@ -287,6 +317,7 @@ nav{z-index:3}#toast{z-index:6}
 .list button+button:not([hidden]){position:relative}.list button+button::before{content:'';position:absolute;left:66px;right:10px;top:0;height:1px;background:var(--ring)}
 .list .mark{width:42px;height:42px;border-radius:14px}.list b{display:block;font-weight:500;font-size:16px}.list small{display:block;font-size:13px;line-height:1.35;color:var(--soft);margin-top:1px}.list small.bad{color:var(--err)}
 .list>button>svg{width:18px;height:18px;color:var(--soft)}
+.soon{font-size:12px;font-weight:700;color:var(--title);background:var(--well);border-radius:10px;padding:5px 9px}#rHome{opacity:.85}
 .list .plain{display:block;min-height:48px;padding-left:66px;font-weight:500;font-size:15px}
 .sw{width:50px;height:30px;border-radius:15px;background:var(--quiet);position:relative;transition:background .2s}.sw::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .28s cubic-bezier(.3,1.35,.5,1)}
 [aria-checked=true] .sw{background:var(--on)}[aria-checked=true] .sw::after{transform:translateX(20px)}
@@ -344,13 +375,19 @@ nav{z-index:3}#toast{z-index:6}
 <button type="button" id="mark" style="width:100%">I've added these to the sheet</button>
 <textarea id="raw" readonly aria-label="Rows to copy" hidden></textarea></div></div>
 <div id="pBud"><p class="msg">The app tells you when you reach 80% of a limit. Leave a box empty for no limit.</p><div id="budForm" class="rows"></div><p class="bad" id="budErr" role="alert"></p><div class="foot"><button type="button" class="main" id="budSave">Save budget</button></div></div>
+<div id="pRem"><p class="msg">If you haven't added anything by this time, the app sends one reminder. No reminder on days you've already added something.</p>
+<label for="remAt">Remind me at</label><input class="field" id="remAt" type="time" value="21:00" style="font-size:18px;font-weight:500">
+<p class="bad" id="remErr" role="alert"></p><div class="foot"><button type="button" class="main" id="remSave">Turn on reminder</button><button type="button" class="link" id="remOff" style="margin:8px auto 0;display:block">Turn off reminder</button></div></div>
 <div id="pOpen"><p class="msg">What each account had before your first entry here.</p><div id="openForm" class="rows"></div><p class="bad" id="openErr" role="alert"></p><div class="foot"><button type="button" class="main" id="openSave">Save balances</button></div></div>
 <div id="pCard"><p class="msg">Type what you owe on each card today, and the day of the month its bill is due. Entries already saved here are added on top.</p><div id="cardForm"></div><p class="bad" id="cardErr" role="alert"></p><div class="foot"><button type="button" class="main" id="cardSave">Save cards</button></div></div>
 </div></div>
 <div id="toast" role="status" hidden><div class="in"><svg id="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span id="tmsg"></span><button type="button" id="undo">Undo</button></div></div>
 <nav aria-label="Pages"><div class="slide" id="tabs"><button type="button" id="tabAdd">Add</button><button type="button" id="tabList">Entries</button><button type="button" id="tabDash">Dashboard</button></div></nav>
 
-<dialog id="lockDemo" aria-labelledby="lockT" style="position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px;border:0;background:#173B67;color:#fff;text-align:center"><div style="min-height:100%;display:grid;place-content:center;justify-items:center;gap:24px"><h2 id="lockT" style="margin:0;font-size:22px;color:#fff">Expenses is locked</h2><button type="button" id="lockOpen" style="width:200px;min-height:60px;background:#F4F7FB;color:#173B67;font-size:18px">Unlock</button><p style="margin:0;max-width:280px;font-size:15px;color:#fff">This is a preview. On your phone, Unlock opens your fingerprint or PIN screen.</p></div></dialog>
+<dialog id="lockDemo" aria-labelledby="lockT" style="position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px;border:0;background:linear-gradient(#1E4A80,#173B67 45%,#0D1726);color:#fff;text-align:center"><div style="min-height:100%;display:grid;place-content:center;justify-items:center">
+<img src="icon.png" alt="" width="72" height="72" style="border-radius:18px"><h2 id="lockT" style="margin:22px 0 0;font-size:24px;font-weight:500;color:#fff">Expenses is locked</h2><p style="margin:6px 0 0;font-size:15px;color:rgba(255,255,255,.8)">Use your fingerprint or phone PIN</p>
+<button type="button" id="lockOpen" aria-label="Unlock" style="margin-top:56px;width:104px;height:104px;padding:0;border-radius:50%;background:#F4F7FB;border:6px solid rgba(255,255,255,.2);background-clip:padding-box;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35)"><svg viewBox="0 0 24 24" width="48" height="48" aria-hidden="true" style="width:48px!important;height:48px!important;fill:none;stroke:#173B67;stroke-width:1.6;stroke-linecap:round"><path d="M6.200 6.400A8 8 0 0 1 17.800 6.400M4.200 10.400a8 8 0 0 1 15.600 0M7.500 19.200C6.800 17.500 6.500 15.800 6.500 13.600a5.500 5.500 0 0 1 11 0M9.500 20.400c-.6-1.800-.9-3.600-.9-6.400a3.400 3.400 0 0 1 6.800 0c0 1.400.1 2.800.6 4.400M12 14c0 2.400.4 4.600 1.400 6.600"/></svg></button>
+<p style="margin:16px 0 0;font-size:16px;color:#fff">Tap to unlock</p><p style="margin:44px 0 0;max-width:280px;font-size:13px;color:rgba(255,255,255,.7)">Preview only. On your phone this opens your fingerprint or PIN check.</p></div></dialog>
 <script>{
 const APP=!!window.Native,$=i=>document.getElementById(i),KEY='fam.v1',LAST='fam.last';
 const CATS=['Food','Petrol','Shopping','Transportation','Entertainment','Grocery','Fruits','Milk','Snacks','Miscellaneous'],SUBS=['Medicine','Bills and recharge','Gifts','Bank charges','Xerox and stationery','Personal care','Donation','Something else'],LIST=(()=>{try{const a=JSON.parse(Native.load('fam.acc'));return Array.isArray(a)?a:[]}catch{return[]}})(),ACC=LIST.map(a=>a.name),TYPES=['Expense','Income','Transfer'],DAYS=['Today','Yesterday','Other day'];
@@ -367,14 +404,14 @@ const badge=a=>{const k=info(a),l=LOGOS[k?.logo],c=k?.kind==='card'?' card':'';i
 const WIDE={Food:'w',Transportation:'w',Entertainment:'w',Miscellaneous:'f'};
 const ICON={Income:'M12 5v14M6 13l6 6 6-6',Transfer:'M4 9h15l-4-4M20 15H5l4 4',Food:'M4 11h16a8 8 0 0 1-16 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4',Petrol:'M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M3 21h13M8 7h3v3H8zM14 12h2a1 1 0 0 1 1 1v4a1.5 1.5 0 0 0 3 0V9l-3-3',Shopping:'M5 8h14l1 13H4zM9 8V7a3 3 0 0 1 6 0v1',Transportation:'M5 17V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11zM5 12h14M7 17v3M17 17v3M8.5 14.5h.01M15.5 14.5h.01',Grocery:'M3 10h18l-2 10H5zM8 10l3-6M16 10l-3-6M9 13.5v3M15 13.5v3',Fruits:'M12 8c-2-2-7-1.500-7 4 0 5 3 9 5 9 1 0 1.200-.6 2-.6s1 .6 2 .6c2 0 5-4 5-9 0-5.500-5-6-7-4zM12 8c0-2.500 1-4 3-5',Milk:'M9 3h6v3l2 4v11H7V10l2-4zM9 6h6M7 14h10',Snacks:'M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4.500-4.500A4 4 0 0 1 12 3zM8.500 10h.01M9 15.500h.01M14.500 15h.01M13 11h.01',Entertainment:'M4 5h16v14H4zM10 9l5 3-5 3z',Miscellaneous:'M5 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0'};
 const look=l=>{if(APP)Native.dark(l==='dark');document.documentElement.dataset.look=l;const d=l==='dark',b=$('look');b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d?'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400':'M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z'}"/></svg>`};
-look(document.documentElement.dataset.look);$('look').onclick=()=>{const l=document.documentElement.dataset.look==='dark'?'light':'dark';write('fam.look',l);document.startViewTransition&&!calm.matches?document.startViewTransition(()=>look(l)):look(l)};
+look(document.documentElement.dataset.look);$('look').onclick=()=>{const l=document.documentElement.dataset.look==='dark'?'light':'dark';write('fam.look',l);document.startViewTransition&&!calm.matches?document.startViewTransition(()=>look(l)).ready.catch(()=>{}):look(l)};
 let from=0;const GEAR='M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM10.300 3h3.400l.5 2.600 1.900 1.100 2.500-.9 1.700 3-2 1.700v2.200l2 1.700-1.700 3-2.500-.9-1.900 1.100-.5 2.600h-3.400l-.5-2.600-1.900-1.100-2.500.9-1.700-3 2-1.700v-2.200l-2-1.700 1.700-3 2.500.9 1.900-1.100z';
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const play=(x,...c)=>{if(calm.matches)return;x.classList.remove('goL','goR','enter','draw');void x.offsetWidth;x.classList.add(...c);clearTimeout(x.t);x.t=setTimeout(()=>x.classList.remove(...c),900)};
 let shown=false;
 const show=v=>{const was=view,moved=shown&&v!==was;shown=true;if(v===3&&view!==3)from=view;view=v;$('title').textContent=['Quick expense entry','Entries','Dashboard','Settings'][v];['form','entries','dash','settings'].forEach((x,n)=>{$(x).hidden=n!==v;if(n<3)$(['tabAdd','tabList','tabDash'][n]).setAttribute('aria-pressed',n===v)});$('tabs').classList.toggle('off',v===3);if(v<3)$('tabs').style.setProperty('--i',v);
  const m=$('menu');m.setAttribute('aria-label',v===3?'Close settings':'Open settings');m.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${v===3?'M6 6l12 12M18 6L6 18':GEAR}"/></svg>`;
- if(v===2)dash(moved);if(v===3)cfg();scrollTo(0,0);quick();
+ if(v===2)dash(moved);if(v===3)cfg();if(v>1)window.maybeAsk?.();scrollTo(0,0);quick();
  if(moved){const p=$(['form','entries','dash','settings'][v]);v>1?play(p,'enter',...(v===2?['draw']:[])):play(p,v>was?'goR':'goL')}};
 $('menu').onclick=()=>show(view===3?from:3);
 window.back=()=>{if(!$('vox').hidden){closeVox();return true}if(!$('sheet').hidden){shut();return true}if($('lockDemo').open){$('lockDemo').close();return true}if(view===3){show(from);return true}if(!view)return false;show(0);return true};
@@ -389,7 +426,7 @@ const live=()=>Object.values(all).filter(e=>!e.del&&e.type!=='Opening');
 const pending=e=>APP?!!gs.url&&!e.gs:!e.sent;
 const waiting=()=>live().filter(e=>!e.sent).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.at-b.at);
 
-function chips(id,opts){const box=$(id);box.replaceChildren(...opts.map(o=>{const b=document.createElement('button');b.type='button';if(id==='category'){b.innerHTML=svg(ICON[o]);b.className=WIDE[o]||''}if(id==='account'||id==='to')b.innerHTML=badge(o);b.append(o);b.dataset.v=o;b.onclick=()=>{f[id]=f[id]===o&&id==='category'?'':o;paint();if(id==='sub'&&o==='Something else')$('other').focus();if(id==='day'&&o==='Other day'&&!$('date').value)$('date').value=iso(new Date())};return b}))}
+function chips(id,opts){const box=$(id);box.replaceChildren(...opts.map(o=>{const b=document.createElement('button');b.type='button';if(id==='category'){b.innerHTML=svg(ICON[o]);b.className=WIDE[o]||''}if(id==='account'||id==='to')b.innerHTML=badge(o);b.append(id==='category'?{Transportation:'Transpor\u00adtation',Entertainment:'Entertain\u00adment',Miscellaneous:'Miscel\u00adlaneous'}[o]||o:o);b.dataset.v=o;b.onclick=()=>{f[id]=f[id]===o&&id==='category'?'':o;paint();if(id==='sub'&&o==='Something else')$('other').focus();if(id==='day'&&o==='Other day'&&!$('date').value)$('date').value=iso(new Date())};return b}))}
 const fit=()=>{const n=$('amount').value.length;$('amtBox').dataset.fit=n>9?2:n>6?1:0};$('amount').oninput=()=>{fit();quick()};
 /* A Save button that floats above the tabs as soon as the needed parts are filled in */
 let saveSeen=false;
@@ -398,7 +435,8 @@ const quick=()=>{const a=Number($('amount').value.replace(/[₹,\s]/g,'')),ok=a>
 $('other').oninput=()=>quick();$('quickSave').onclick=()=>$('form').requestSubmit();
 if(window.IntersectionObserver){const seeSave=new IntersectionObserver(x=>{saveSeen=x.at(-1).isIntersecting;quick()},{rootMargin:'0px 0px -90px'});seeSave.observe($('save'))}
 let tall=innerHeight;addEventListener('resize',()=>{if(innerHeight>tall||innerWidth!==wide){tall=innerHeight;wide=innerWidth}const a=document.activeElement,k=innerHeight<tall*.78&&/^(INPUT|TEXTAREA)$/.test(a?.tagName);document.body.classList.toggle('kb',k);if(k)a.scrollIntoView({block:'center'})});let wide=innerWidth;
-function paint(){
+let noteOpen=false;const noteSync=()=>{const on=noteOpen||!!$('notes').value;$('noteBox').hidden=!on;$('noteAdd').hidden=on};
+function paint(){noteSync();
  for(const id of ['type','category','sub','account','to','day'])for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===f[id]);
  $('type').style.setProperty('--i',TYPES.indexOf(f.type));fit();
  $('catBox').hidden=f.type!=='Expense';$('subBox').hidden=f.category!=='Miscellaneous';$('other').hidden=f.sub!=='Something else';$('toBox').hidden=f.type!=='Transfer';
@@ -409,7 +447,9 @@ function paint(){
 const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
 const bar=(name,val,share,hot,go)=>{const d=el(go?'button':'div',hot?'hot':'');if(go){d.type='button';d.onclick=go}const t=el('div','t'),k=el('div','track'),i=el('i');t.append(el('span','',name),el('span','',val));i.style.width=share*100+'%';k.append(i);d.append(t,k);return d};
 const open=()=>all.opening?.bal||{};
-let hide=read('fam.hide',false);$('eye').onclick=()=>{hide=!hide;write('fam.hide',hide);balances();cfg()};$('rHide').onclick=()=>$('eye').onclick();
+let hideStart=read('fam.hideStart',false),hide=hideStart,awayAt=0;$('eye').onclick=()=>{hide=!hide;balances();cfg()};$('rHide').onclick=()=>{hideStart=!hideStart;write('fam.hideStart',hideStart);hide=hideStart;balances();cfg();toast(hideStart?'Balances will be hidden each time you open the app':'Balances will show when you open the app')};
+/* Hide again after 30 seconds away, like the lock */
+document.addEventListener('visibilitychange',()=>{if(document.hidden)awayAt=Date.now();else if(hideStart&&awayAt&&Date.now()-awayAt>=30000&&!hide){hide=true;balances();cfg()}});
 /* Money in each account, in paise. For a card it is the other way round: what is owed */
 function worth(){const b={};for(const a of ACC)b[a]=Math.round((open()[a]||0)*100);
  for(const e of live()){const v=Math.round(e.amount*100),add=(a,x)=>{if(a in b)b[a]+=isCard(a)?-x:x};add(e.account,e.type==='Income'?v:-v);if(e.type==='Transfer')add(e.to,v)}return b}
@@ -427,9 +467,9 @@ function balances(){
  const begun=Object.values(open()).some(Number);$('addOpen').hidden=begun;$('balHint').textContent=begun?'Tap an account to see its transactions.':'Tell the app what each account had at the start, so these figures are right.';
  const C=CARDS(),owed=C.reduce((t,a)=>t+b[a],0);$('cardTile').hidden=!C.length;$('cardSum').textContent=`Owed ${m(owed)}`;$('net').textContent=m(BANKS().reduce((t,a)=>t+b[a],0)-owed);
  $('cCard').replaceChildren(...C.map(a=>{const w=el('div','cc'),d=el('button'),i=el('span'),t=el('span','',a),o=b[a],n=nextDue(dueDay(a)),soon=o>0&&n&&n.left<=5;d.type='button';i.innerHTML=badge(a);
-  t.append(el('small',soon?'soon':'',o<=0?'Nothing to pay':n?`Bill due ${n.text}`:'Bill due day not set'));d.append(i.firstChild,t,el('b','',hide?m(o):o<0?`${inr(-o/100)} extra paid`:m(o)));
+  t.append(el('small',soon?'soon':'',o<=0?'Nothing to pay':n?`Due ${n.text}`:'Due day not set'));d.append(i.firstChild,t,el('b','',hide?m(o):o<0?`${inr(-o/100)} extra paid`:m(o)));
   d.onclick=()=>{for(const k in fl)fl[k]='';fl.account=a;$('q').value='';refresh();show(1)};w.append(d);
-  if(o>0){const p=el('button','pay','Pay bill');p.type='button';p.setAttribute('aria-label',`Pay bill, ${a}`);p.onclick=()=>payCard(a,o);w.append(p)}return w}))}
+  if(o>0){const p=el('button','pay','Pay');p.type='button';p.setAttribute('aria-label',`Pay ${a} bill`);p.onclick=()=>payCard(a,o);w.append(p)}return w}))}
 let bud=read('fam.budget',{all:0,cat:{}});
 const spentNow=c=>{const m=ago(0).slice(0,7);return live().reduce((t,e)=>t+(e.type==='Expense'&&e.date.startsWith(m)&&(!c||e.category===c)?Math.round(e.amount*100):0),0)/100};
 const limits=()=>[...(bud.all?[['','All spending',bud.all]]:[]),...CATS.filter(c=>bud.cat[c]).map(c=>[c,c,bud.cat[c]])];
@@ -438,8 +478,31 @@ function budget(){
  $('budT').textContent=`${n.toLocaleDateString('en-IN',{month:'long'})} budget`;$('budDays').textContent=`${left} ${left===1?'day':'days'} left`;$('budTile').hidden=!L.length||f.range!=='This month';
  $('cBud').replaceChildren(...L.map(([c,t,max])=>{const u=spentNow(c),b=bar(t,`${Math.round(u/max*100)}%`,Math.min(1,u/max),true),g=el('div','left');b.className='';b.querySelector('i').style.background='var(--on)';if(u>max)b.querySelector('i').classList.add('full');
   g.append(el('span','',`${inr(u)} of ${inr(max)}`),el('span',u>max?'over':'',u>max?`${inr(u-max)} over`:`${inr(max-u)} left`));b.append(g);return b}))}
+/* ---- phone notifications for the budget, and the evening reminder */
+let alertsOn=read('fam.alerts',true),rem=read('fam.remind',{on:false,at:'21:00'}),noteBlocked=false;
+const canPush=()=>APP&&!!Native.notify,allowed=()=>!canPush()||!Native.canNotify||Native.canNotify();
+const hhmm=t=>{const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}).replace(/\s?([ap])m/i,(x,a)=>' '+a.toLowerCase()+'m')};
+let askDone=null;window.onNotify=ok=>{noteBlocked=!ok;alertPaint();askDone?.(ok);askDone=null};
+const askPush=()=>new Promise(res=>{if(!canPush()||allowed())return res(true);askDone=res;Native.askNotify()});
+function alertPaint(){const off=noteBlocked&&canPush()&&!allowed(),bad=off?'Notifications are blocked. Allow them in iPhone Settings, Notifications, Expenses':'';
+ $('rAlert').setAttribute('aria-checked',alertsOn);$('sAlert').className=bad&&alertsOn?'bad':'';$('sAlert').textContent=bad&&alertsOn?bad:alertsOn?'A notification at 80% and 100% of a limit':'Off';
+ $('sRemind').className=bad&&rem.on?'bad':'';$('sRemind').textContent=bad&&rem.on?bad:rem.on?`At ${hhmm(rem.at)}, only if nothing was added`:'Off'}
+$('rAlert').onclick=async()=>{alertsOn=!alertsOn;write('fam.alerts',alertsOn);alertPaint();if(alertsOn&&limits().length)await askPush();toast(alertsOn?'Budget alerts are on':'Budget alerts are off')};
+const remForm=()=>{$('remAt').value=rem.at;$('remErr').textContent='';$('remSave').textContent=rem.on?'Save reminder':'Turn on reminder';$('remOff').hidden=!rem.on};
+const remSet=on=>{rem={on,at:$('remAt').value||rem.at};write('fam.remind',rem);if(APP&&Native.setRemind){const [h,m]=rem.at.split(':').map(Number);Native.setRemind(on,h*60+m)}alertPaint()};
+$('remSave').onclick=async()=>{if(!/^\d\d:\d\d$/.test($('remAt').value)){$('remErr').textContent='Choose a time.';return}if(!await askPush()){$('remErr').textContent='Notifications are blocked. Allow them in iPhone Settings, Notifications, Expenses, then try again.';return}remSet(true);shut();toast(`Reminder set for ${hhmm(rem.at)}`)};
+$('remOff').onclick=()=>{remSet(false);shut();toast('Reminder turned off')};
+$('rHome').onclick=()=>toast('Home construction is coming soon');$('rRemind').onclick=()=>sheet('Rem');
+/* Alerts are on by default, so ask once for permission when a budget already exists */
+window.maybeAsk=()=>{if(alertsOn&&limits().length&&canPush()&&!allowed()&&!read('fam.askedPush',false)){write('fam.askedPush',true);askPush()}};
+/* One notification per limit and level each month. Changing a limit starts it again */
+function budgetPush(e){if(!alertsOn||!canPush()||e.type!=='Expense'||!e.date.startsWith(ago(0).slice(0,7)))return;
+ const mon=ago(0).slice(0,7),sent=read('fam.alerted',{m:'',k:[]}),k=sent.m===mon?sent.k:[],name=new Date().toLocaleDateString('en-IN',{month:'long'});let any=false;
+ for(const [c,t,max] of limits().filter(([c])=>!c||c===e.category)){const u=spentNow(c),p=u/max,lvl=p>=1?100:p>=.8?80:0,key=`${t}|${max}|${lvl}`;if(!lvl||k.includes(key)||(lvl===80&&k.includes(`${t}|${max}|100`)))continue;
+  k.push(key);any=true;Native.notify(lvl===100?`${t} is over budget`:`${t} is at ${Math.floor(p*100)}% of budget`,lvl===100?`${inr(u)} spent of ${inr(max)} this month, ${inr(u-max)} over.`:`${inr(u)} spent of ${inr(max)}. ${inr(max-u)} left for ${name}.`,'Budget alert')}
+ if(any)write('fam.alerted',{m:mon,k})}
 /* What to say after saving, when a limit is near or passed */
-const budgetNote=e=>{if(e.type!=='Expense'||!e.date.startsWith(ago(0).slice(0,7)))return '';
+const budgetNote=e=>{budgetPush(e);if(e.type!=='Expense'||!e.date.startsWith(ago(0).slice(0,7)))return '';
  const hit=limits().filter(([c])=>!c||c===e.category).map(([c,t,max])=>[t,spentNow(c)/max,spentNow(c)-max]).filter(x=>x[1]>=.8).sort((a,b)=>b[1]-a[1])[0];
  return !hit?'':hit[2]>0?`${hit[0]} is ${words(hit[2])} over budget.`:`${hit[0]} is at ${Math.floor(hit[1]*100)}% of its budget.`};
 const moneyIn=(id,v)=>{const i=el('input','field');i.id=id;i.inputMode='decimal';i.autocomplete='off';i.value=v;return i};
@@ -452,7 +515,7 @@ function budForm(){
  $('budForm').replaceChildren(l,el('h3','','Limits by category (optional)'),...CATS.map(one));$('budErr').textContent=''}
 $('budSave').onclick=()=>{const ids=['bud_',...CATS.map((c,n)=>'bud_'+n)],v=ids.map(i=>amountOf(i)),x=v.indexOf(null);
  if(x>=0){$('budErr').textContent='Enter numbers only, or leave the box empty for no limit.';$(ids[x]).focus();return}
- const c={};CATS.forEach((k,n)=>{if(v[n+1])c[k]=v[n+1]});bud={all:v[0],cat:c};write('fam.budget',bud);shut();toast(limits().length?'Budget saved':'Budget removed');dash();cfg()};
+ const c={};CATS.forEach((k,n)=>{if(v[n+1])c[k]=v[n+1]});bud={all:v[0],cat:c};write('fam.budget',bud);shut();if(alertsOn&&limits().length)askPush();toast(limits().length?'Budget saved':'Budget removed');dash();cfg()};
 function openForm(){
  $('openForm').replaceChildren(...BANKS().map((a,n)=>{const l=el('label'),i=moneyIn('open'+n,open()[a]??'');i.placeholder='₹0';l.append(Object.assign(el('span'),{innerHTML:badge(a)}).firstChild,el('span','',a),i);return l}));$('openErr').textContent=''}
 $('openSave').onclick=()=>{const v={};for(const [n,a] of BANKS().entries()){const x=amountOf('open'+n,true);if(x===null){$('openErr').textContent=`Enter a number for ${a}.`;$('open'+n).focus();return}v[a]=x}
@@ -465,7 +528,7 @@ $('cardSave').onclick=()=>{const v={},u={};for(const [n,a] of CARDS().entries())
 /* ---- one sliding panel for each setting that needs typing */
 let sheetBack=null;
 const still=on=>{for(const x of [document.querySelector('main'),document.querySelector('nav'),$('quick')])x.inert=on};
-const sheet=k=>{sheetBack=document.activeElement;for(const p of ['Gs','Bud','Open','Card'])$('p'+p).hidden=p!==k;$('shT').textContent={Gs:'Google Sheets',Bud:'Monthly budget',Open:'Opening balances',Card:'Credit cards'}[k];if(k==='Card')cardForm();
+const sheet=k=>{sheetBack=document.activeElement;for(const p of ['Gs','Bud','Open','Rem','Card'])$('p'+p).hidden=p!==k;$('shT').textContent={Gs:'Google Sheets',Bud:'Monthly budget',Open:'Opening balances',Rem:'Daily reminder',Card:'Credit cards'}[k];if(k==='Card')cardForm();if(k==='Rem')remForm();
  if(k==='Bud')budForm();if(k==='Open')openForm();$('toast').hidden=true;$('sheet').hidden=false;$('sheet').firstElementChild.scrollTop=0;still(true);$('shX').focus({preventScroll:true})};
 function shut(){$('sheet').hidden=true;still(false);sheetBack?.focus?.({preventScroll:true})}
 $('shX').onclick=shut;$('sheet').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();shut()}};
@@ -479,12 +542,13 @@ function cfg(){
  $('sOpen').textContent=!o?'Not added yet':hide?'₹••••':`${inr(o)} in total`;
  const n=live().filter(pending).length;$('sGs').className=gsErr&&!gsBusy?'bad':'';
  $('sGs').textContent=!APP?(n?`${n} to copy`:'Works in the Android app'):!gs.url?'Not connected':gsBusy?'Syncing':gsErr?'Not synced. Tap to see why':n?`${n} waiting to sync`:'Connected, all saved';
- $('rHide').setAttribute('aria-checked',hide);$('sHide').textContent=hide?'Shown as ₹•••• on the Dashboard':'Your balances are visible';
+ $('rHide').setAttribute('aria-checked',hideStart);$('sHide').textContent=hideStart?'Hidden each time you open the app. Tap the eye to show them':'Balances show when you open the app';alertPaint();
  $('rMute').setAttribute('aria-checked',!mute);$('sMute').textContent=mute?'The app only shows its answers':'The app reads your entry back to you'}
 const lockPaint=(on,why='')=>{$('lockBtn').hidden=APP&&!Native.setLock;$('lockSee').hidden=APP||!on;$('lockBtn').setAttribute('aria-checked',on);$('lockMsg').className=why==='!none'?'bad':'';
  $('lockMsg').textContent=why==='!none'?'Set up Face ID or a passcode in your phone settings first':on?'Asked when you open the app, or return after 30 seconds':'Anyone holding your unlocked phone can open this app';$('lockBtn').onclick=()=>APP?Native.setLock(!on):onLock(!on,'')};
 $('lockSee').onclick=()=>$('lockDemo').showModal();$('lockOpen').onclick=()=>$('lockDemo').close();
 window.onLock=(on,why)=>{lockPaint(on,why);if(!why)toast(on?'Lock is on':'Lock is off')};lockPaint(!!(APP&&Native.lockOn?.()));
+let catAll=false;
 function dash(draw){
  balances();budget();
  const n=new Date(),R=f.range,mk=k=>iso(new Date(n.getFullYear(),n.getMonth()-k,1)).slice(0,7),month=R==='This month'?mk(0):R==='Last month'?mk(1):'',every=live().filter(e=>e.type==='Expense'),x=every.filter(e=>e.date.startsWith(month));
@@ -499,6 +563,7 @@ function dash(draw){
   parts=[...cat.filter(c=>!small(c[1])).map(([c,v])=>[c,v,hue(c)]),...(tiny.length?[['Small categories',tiny.reduce((t,c)=>t+c[1],0),'var(--cx)']]:[])];
  const go=c=>{for(const k in fl)fl[k]='';fl.type='Expense';if(c!=='No category')fl.category=c;if(month)fl.month=R==='This month'?'m0':'m1';$('q').value='';refresh();show(1)};
  $('cCat').replaceChildren(...cat.map(([c,v])=>{const d=el('button'),i=el('i');d.type='button';d.dataset.p=small(v)?parts.at(-1)[0]:c;i.style.background=small(v)?'var(--cx)':hue(c);d.append(i,el('span','',c),el('b','',inr(v)),el('small','',pc(v)));d.onclick=()=>go(c);return d}));
+ {const k=[...$('cCat').children];k.forEach((d,i)=>d.hidden=!catAll&&i>=5);$('catMore').hidden=k.length<=5;$('catMore').textContent=catAll?'Show fewer':`Show all ${k.length} categories`;$('catMore').onclick=()=>{catAll=!catAll;dash()}}
  let at=0,pick=null;const C=2*Math.PI*88,gap=parts.length>1?2.5:0;
  const mid=()=>{const p=pick&&parts.find(p=>p[0]===pick),v=p?p[1]:sum;$('pieT').textContent=p?p[0]:'Total spent';$('sum').textContent=inr(v);$('sum').className=inr(v).length>11?'long':'';$('sumN').textContent=p?`${pc(v)} of total`:`${x.length} ${x.length===1?'expense':'expenses'}`;
   for(const c of $('pieG').children)c.classList.toggle('dim',!!p&&c.dataset.p!==pick);for(const d of $('cCat').children)d.classList.toggle('sel',!!p&&d.dataset.p===pick)};
@@ -573,9 +638,9 @@ function change(ids,patch,msg){
  if(patch.del&&ids.includes(editing))reset();
  commit();toast(msg,old)}
 $('undo').onclick=()=>{for(const o of snapBatch||[]){gone.delete(o.id);put({...o,rev:Math.max(o.rev||0,all[o.id]?.rev||0)})}$('toast').hidden=true;commit()};
-function reset(){editing=null;for(const i of ['amount','name','notes','date','other'])$(i).value='';f.category='';f.sub='';f.to='';f.day='Today';$('err').textContent='';paint()}
+function reset(){editing=null;noteOpen=false;for(const i of ['amount','name','notes','date','other'])$(i).value='';f.category='';f.sub='';f.to='';f.day='Today';$('err').textContent='';paint()}
 function edit(id){show(0);const e=all[id];editing=id;Object.assign(f,{type:e.type,category:e.category,sub:!e.sub?'':SUBS.includes(e.sub)?e.sub:'Something else',account:e.account,to:e.to,day:'Other day'});
- $('amount').value=e.amount;$('name').value=e.name;$('notes').value=e.notes;$('other').value=e.sub&&!SUBS.includes(e.sub)?e.sub:'';$('date').value=e.date;openRow=null;$('err').textContent='';paint();scrollTo(0,0);$('amount').focus()}
+ $('amount').value=e.amount;$('name').value=e.name;$('notes').value=e.notes;noteSync();$('other').value=e.sub&&!SUBS.includes(e.sub)?e.sub:'';$('date').value=e.date;openRow=null;$('err').textContent='';paint();scrollTo(0,0);$('amount').focus()}
 $('cancel').onclick=reset;
 $('form').onsubmit=ev=>{ev.preventDefault();
  const raw=$('amount').value.replace(/[₹,\s]/g,''),amount=/^\d*\.?\d+$|^\d+\.$/.test(raw)?Math.round(parseFloat(raw)*100)/100:0;
@@ -713,7 +778,7 @@ const live2=on=>{hearing=on;$('vMic').classList.toggle('live',on);$('vMic').setA
 async function hear(){
  if(hearing){if(APP)Native.heard?.();else ears?.stop().catch(()=>{});return}
  const my=++turn;
- if(APP){const h=++hearN;live2(true);const t=await native(i=>Native.listen(i));if(h!==hearN)return;live2(false);if(my===turn&&!$('vox').hidden){const no={'!none':'Voice typing is not set up on this phone. You can type it below.','!net':'Voice typing needs internet on this phone. You can type it below, and it works offline.','!mic':'The microphone did not work. Check that Google has microphone permission, or type it below.'}[t];if(no){$('vSay').textContent=no;return}if(t)take(t);else $('vHint').textContent='I did not hear anything. Tap the microphone to try again'}return}
+ if(APP){const h=++hearN;live2(true);const t=await native(i=>Native.listen(i));if(h!==hearN)return;live2(false);if(my===turn&&!$('vox').hidden){const no={'!none':'Voice typing is not set up on this phone. You can type it below.','!net':'Voice typing needs internet on this phone. You can type it below, and it works offline.','!mic':'The microphone did not work. Check that Google has microphone permission, or type it below.','!retry':'The microphone is busy. Tap it to try again, or type it below.'}[t];if(no){$('vSay').textContent=no;return}if(t)take(t);else $('vHint').textContent='I did not hear anything. Tap the microphone to try again'}return}
  if(!ears)return $('vText').focus();
  let got='',quiet;const offs=[],end=()=>{clearTimeout(quiet);offs.forEach(o=>o());live2(false);if(my===turn&&got.trim())take(got.trim())};
  offs.push(ears.onPartial(({text})=>{if(text){$('vHeard').textContent=(got+' '+text).trim();clearTimeout(quiet)}}),ears.onFinal(({text})=>{got+=text;$('vHeard').textContent=got.trim();clearTimeout(quiet);quiet=setTimeout(()=>ears.stop().catch(()=>{}),1100)}),ears.onState(({state})=>{if(state==='idle')end();else live2(true)}));
@@ -844,6 +909,7 @@ function setAcc(l,logos){if(logos&&typeof logos==='object'){LOGOS=logos;write('f
 setAccounts=setAcc;
 $('sDone').onclick=async()=>{const u=$('sUrl').value.trim();$('sErr').textContent='';if(!LINK.test(u)){$('sErr').textContent='That is not the right link. It starts with https://script.google.com/macros/s/ and ends with /exec.';$('sUrl').focus();return}
  $('sDone').disabled=true;$('sDone').textContent='Connecting';if(await gsSync(u)){toast('Connected to Google Sheets');show(2)}else $('sErr').textContent=gsErr;$('sDone').disabled=false;$('sDone').textContent='Connect'};
+$('noteAdd').onclick=()=>{noteOpen=true;noteSync();$('notes').focus()};
 redo();chips('type',TYPES);chips('category',CATS);chips('sub',SUBS);chips('day',DAYS);paint();list();show(0);if(!ACC.length){$('setup').hidden=false;$('sHome').hidden=navigator.standalone!==false}
 addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden){paint();list();sync();gsSync()}});setInterval(()=>{if(!APP&&Object.values(all).some(e=>e.dirty))sync();if(APP&&gs.url&&unsent())gsSync()},30000);
 connect();
